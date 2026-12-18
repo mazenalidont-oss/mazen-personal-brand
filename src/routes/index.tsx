@@ -99,21 +99,33 @@ function HomePage() {
             </>;
           })()}
         </section>
-        <section id="about" className="content-shell" aria-labelledby="about-title" style={{maxWidth:"1180px",marginInline:"auto",paddingBlock:"clamp(3rem,8vw,7rem)",borderTop:"1px solid #8884"}}>
+        <section id="about" aria-labelledby="about-title" className="personal-story">
           <style>{`
-            .personal-story-layout {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(2rem,6vw,5rem);align-items:start;}
-            .personal-story-photo {position:sticky;top:5rem;align-self:start;margin:0;}
-            .personal-story-photo img {display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:center bottom;background:radial-gradient(ellipse at center,#7772,transparent 72%);}
-            .personal-story-copy p {font-size:clamp(1rem,1.5vw,1.18rem);line-height:2.05;margin:0 0 1.3em;overflow-wrap:break-word;}
-            @media(max-width:760px){.personal-story-layout{grid-template-columns:1fr;gap:2rem}.personal-story-photo{position:static;grid-row:1;max-width:320px;margin-inline:auto}.personal-story-photo img{max-height:390px}}
+            .personal-story {position:relative;isolation:isolate;background:#111110;color:#f0ece4;padding:clamp(4rem,9vw,9rem) clamp(1.5rem,6vw,5rem);scroll-margin-top:2rem;}
+            .personal-story::before {content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ad9d8555,transparent);}
+            .personal-story-layout {max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2.5rem,7vw,7rem);align-items:start;}
+            .personal-story-photo {position:sticky;top:clamp(1rem,8vh,5rem);align-self:start;margin:0;min-width:0;}
+            .personal-story-portrait {position:relative;isolation:isolate;aspect-ratio:4/5;display:flex;align-items:end;justify-content:center;background:radial-gradient(ellipse at 50% 43%,#6d594044 0%,#443a2d30 35%,transparent 72%);}
+            .personal-story-portrait img {display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 24px #0005);mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);}
+            .personal-story-caption {text-align:center;font-size:10px;letter-spacing:.3em;color:#ad9d85;margin-top:1rem;direction:ltr;}
+            .personal-story-copy {max-width:640px;min-width:0;}
+            .personal-story-kicker {font-size:12px;letter-spacing:.24em;color:#ad9d85;margin:0 0 1rem;font-weight:500;}
+            .personal-story #about-title {font-size:clamp(3rem,6vw,5rem);line-height:1.15;font-weight:700;letter-spacing:normal;color:#f0ece4;margin:0 0 2rem;}
+            .personal-story-copy .story-paragraph {font-size:clamp(1.0625rem,1.4vw,1.1875rem);font-weight:400;line-height:2;color:#c5c1b9;margin:0 0 1.35em;overflow-wrap:break-word;}
+            .personal-story-copy .story-opening {font-size:clamp(1.25rem,2vw,1.5rem);font-weight:500;color:#f0ece4;line-height:1.85;margin-bottom:1.4em;}
+            @media(max-width:900px){.personal-story-layout{grid-template-columns:1fr;gap:2.5rem;max-width:640px}.personal-story-photo{position:static;grid-row:1;width:min(100%,380px);margin-inline:auto}.personal-story-copy{max-width:none}.personal-story-portrait{aspect-ratio:4/4.5}}
+            @media(max-width:480px){.personal-story{padding-inline:1.5rem}.personal-story-photo{width:min(100%,300px)}}
           `}</style>
           <div className="personal-story-layout" dir="rtl">
             <div className="personal-story-copy">
-              <p style={{fontSize:".75rem",letterSpacing:".18em",opacity:.65,marginBottom:".5rem"}} lang="en">ABOUT ME</p>
-              <h2 id="about-title" className="section-heading" style={{marginBottom:"1.75rem"}}>عنّي</h2>
-              {story.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
+              <p className="personal-story-kicker" lang="en">ABOUT ME</p>
+              <h2 id="about-title">عنّي.</h2>
+              {story.map((paragraph,index)=><p className={index===0?"story-paragraph story-opening":"story-paragraph"} key={index}>{paragraph}</p>)}
             </div>
-            <figure className="personal-story-photo"><img src={frontAsset.url} alt="مازن القدومي" width={1024} height={1205} loading="lazy" decoding="async"/></figure>
+            <figure className="personal-story-photo">
+              <div className="personal-story-portrait"><img src={frontAsset.url} alt="مازن القدومي" width={1024} height={1205} loading="lazy" decoding="async"/></div>
+              <figcaption className="personal-story-caption" lang="en">MAZEN AL QADUMI</figcaption>
+            </figure>
           </div>
         </section>
 
