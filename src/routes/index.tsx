@@ -105,6 +105,7 @@ function ContactSection() {
   const [kind, setKind] = useState("digital");
   const [sending,setSending]=useState(false);
   const [status,setStatus]=useState("");
+  const [wantReply,setWantReply]=useState(true);
 
   return <section id="contact" className="contact-finale" dir="rtl" aria-labelledby="contact-title">
     <style>{`
@@ -122,6 +123,9 @@ function ContactSection() {
       .contact-form label{display:block;margin:0 0 1.3rem;font-size:1rem;color:#f0ece4}
       .contact-form input,.contact-form textarea{display:block;width:100%;box-sizing:border-box;background:#191917;color:#f0ece4;border:1px solid #ffffff30;border-radius:3px;padding:.85rem;margin-top:.5rem;font:inherit;line-height:1.7}
       .contact-form textarea{resize:vertical;min-height:85px}
+      .contact-form .reply-toggle{display:flex;align-items:center;gap:.65rem;margin-bottom:.8rem;cursor:pointer}
+      .contact-form .reply-toggle input{width:1.15rem;height:1.15rem;margin:0;padding:0;accent-color:#ad9d85;flex-shrink:0}
+      .contact-form .reply-help{font-size:.85rem;color:#c5c1b9;line-height:1.7;margin:0 0 1rem}
       .contact-form :focus-visible,.contact-choice:focus-visible{outline:2px solid #ad9d85;outline-offset:3px}
       .contact-submit{background:#ad9d85;color:#111110;border:0;padding:1rem 1.5rem;width:100%;font:inherit;font-weight:700;cursor:pointer}
       .contact-note{font-size:.85rem;color:#c5c1b9;line-height:1.8;margin-top:.8rem}
@@ -133,19 +137,21 @@ function ContactSection() {
         <p className="contact-kicker" lang="en">LET'S CONNECT</p>
         <h2 id="contact-title">تواصل معي.</h2>
         <p className="contact-intro">اختر سبب تواصلك معي.</p>
-        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital");setStatus("")}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
-        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general");setStatus("")}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>سؤال، فكرة، اقتراح، أو حتى محادثة.</span></button>
+        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital");setStatus("");setWantReply(true)}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
+        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general");setStatus("");setWantReply(true)}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>سؤال، فكرة، اقتراح، أو حتى محادثة.</span></button>
       </div>
-      <form key={kind} className="contact-form" onSubmit={async e=>{e.preventDefault();if(sending)return;const form=e.currentTarget;const d=new FormData(form);const message=kind==="digital"?["الاسم: "+d.get("name"),"المجال: "+d.get("field"),"المشكلة: "+d.get("problem"),"النتيجة: "+d.get("goal")].join("\n\n"):String(d.get("message")||"");setSending(true);setStatus("");try{const res=await fetch("/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:kind,message,website:d.get("website")})});const result=await res.json();if(!res.ok||!result.success)throw Error();setStatus("تم إرسال رسالتك بنجاح.");form.reset();}catch{setStatus("تعذر إرسال الرسالة. حاول مرة أخرى بعد قليل.");}finally{setSending(false);}}}>
+      <form key={kind} className="contact-form" onSubmit={async e=>{e.preventDefault();if(sending)return;const form=e.currentTarget;const d=new FormData(form);const baseMessage=kind==="digital"?["الاسم: "+d.get("name"),"المجال: "+d.get("field"),"المشكلة: "+d.get("problem"),"النتيجة: "+d.get("goal")].join("\n\n"):String(d.get("message")||"");const contact=String(d.get("replyContact")||"").trim();if(wantReply&&!contact){setStatus("أضف وسيلة للتواصل أو ألغِ خيار الحصول على رد.");return;}const message=baseMessage+"\n\n"+(wantReply?"وسيلة الرد: "+contact:"لا يطلب المرسل ردًا.");setSending(true);setStatus("");try{const res=await fetch("/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:kind,message,website:d.get("website")})});const result=await res.json();if(!res.ok||!result.success)throw Error();setStatus("تم إرسال رسالتك بنجاح.");form.reset();setWantReply(true);}catch{setStatus("تعذر إرسال الرسالة. حاول مرة أخرى بعد قليل.");}finally{setSending(false);}}}>
         {kind==="digital" ? <>
         <label>اسمك<input name="name" autoComplete="name" required maxLength={120} placeholder="الاسم"/></label>
         <label>01 — ما مجالك أو خبرتك؟<textarea name="field" required maxLength={1500} rows={2} placeholder="عرّفني عن نفسك ومجالك."/></label>
         <label>02 — ما المشكلة التي تواجهك حاليًا؟<textarea name="problem" required maxLength={3000} rows={3} placeholder="احكي لي عن التحدي اللي بتواجهه."/></label>
         <label>03 — ما النتيجة التي ترغب في الوصول إليها؟<textarea name="goal" required maxLength={2000} rows={3} placeholder="شو حاب تحقق؟"/></label>
         </> : <label>رسالتك<textarea name="message" required maxLength={5000} rows={6} placeholder="اكتب اسمك ورسالتك هنا..."/></label>}
+        <label className="reply-toggle"><input type="checkbox" checked={wantReply} onChange={e=>setWantReply(e.target.checked)} disabled={sending}/>أرغب في الحصول على رد</label>
+        {wantReply && <><p className="reply-help">أضف وسيلة للتواصل معك، مثل رقم الواتساب أو البريد الإلكتروني.</p><label>وسيلة التواصل<input name="replyContact" required maxLength={250} placeholder="رقم الواتساب أو البريد الإلكتروني" autoComplete="off"/></label></>}
         <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off"/></div>
         <button className="contact-submit" type="submit" disabled={sending}>{sending?"جارٍ الإرسال...":"إرسال الرسالة"}</button>
-        <p className="contact-note" role="status">{status || "إذا كنت ترغب في الحصول على رد، أضف وسيلة للتواصل معك في رسالتك."}</p>
+        <p className="contact-note" role="status">{status}</p>
       </form>
     </div>
   </section>;
