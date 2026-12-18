@@ -75,8 +75,7 @@ export const Route = createFileRoute("/")({
 
 function ContactSection() {
   const [kind, setKind] = useState("digital");
-  const [copied, setCopied] = useState(false);
-  const [draft, setDraft] = useState("");
+
   return <section id="contact" className="contact-finale" dir="rtl" aria-labelledby="contact-title">
     <style>{`
       .contact-finale{background:#111110;color:#f0ece4;padding:clamp(4rem,9vw,8rem) clamp(1.5rem,6vw,5rem);border-top:1px solid #ad9d8533}
@@ -102,25 +101,20 @@ function ContactSection() {
     <div className="contact-inner">
       <div>
         <p className="contact-kicker" lang="en">LET'S CONNECT</p>
-        <h2 id="contact-title">خلّينا نتواصل.</h2>
-        <p className="contact-intro">اختر سبب تواصلك معي، واحكي لي عن وضعك الحالي والنتيجة اللي حاب توصل إلها.</p>
-        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital");setDraft("");setCopied(false)}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
-        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general");setDraft("");setCopied(false)}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>عندك سؤال، فكرة، أو مشكلة حاب تناقشها معي؟</span></button>
+        <h2 id="contact-title">تواصل معي.</h2>
+        <p className="contact-intro">اختر سبب تواصلك معي.</p>
+        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital")}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
+        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general")}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>سؤال، فكرة، اقتراح، أو حتى محادثة.</span></button>
       </div>
-      <form className="contact-form" onChange={()=>{setDraft("");setCopied(false)}} onSubmit={async e=>{
-        e.preventDefault();
-        const data=new FormData(e.currentTarget);
-        const message=["نوع التواصل: "+(kind==="digital"?"المنتجات الرقمية والشراكات":"تواصل عام"),"الاسم: "+data.get("name"),"المجال والخبرة: "+data.get("field"),"المشكلة الحالية: "+data.get("problem"),"النتيجة المطلوبة: "+data.get("goal")].join("\\n\\n");
-        setDraft(message);
-        try{await navigator.clipboard.writeText(message);setCopied(true)}catch{setCopied(false)}
-      }}>
+      <form key={kind} className="contact-form" onSubmit={e=>e.preventDefault()}>
+        {kind==="digital" ? <>
         <label>اسمك<input name="name" autoComplete="name" required maxLength={120} placeholder="الاسم"/></label>
         <label>01 — ما مجالك أو خبرتك؟<textarea name="field" required maxLength={1500} rows={2} placeholder="عرّفني عن نفسك ومجالك."/></label>
         <label>02 — ما المشكلة التي تواجهك حاليًا؟<textarea name="problem" required maxLength={3000} rows={3} placeholder="احكي لي عن التحدي اللي بتواجهه."/></label>
         <label>03 — ما النتيجة التي ترغب في الوصول إليها؟<textarea name="goal" required maxLength={2000} rows={3} placeholder="شو حاب تحقق؟"/></label>
-        <button className="contact-submit" type="submit">جهّز رسالتك ←</button>
-        <p className="contact-note">جهّز رسالتك وانسخها، ثم أرسلها لي عبر إنستغرام. لا تُرسل بياناتك تلقائيًا.</p>
-        {draft && <div role="status"><p className="contact-note">{copied?"تم نسخ الرسالة.":"انسخ الرسالة من الحقل التالي."}</p><textarea readOnly value={draft} aria-label="رسالتك الجاهزة" rows={5}/><a className="contact-link" href="https://www.instagram.com/mazenalqudumi/" target="_blank" rel="noopener noreferrer">افتح إنستغرام لإرسال الرسالة ↗</a></div>}
+        </> : <label>رسالتك<textarea name="message" required maxLength={5000} rows={6} placeholder="اكتب اسمك ورسالتك هنا..."/></label>}
+        <button className="contact-submit" type="submit" disabled style={{opacity:.55,cursor:"not-allowed"}}>إرسال الرسالة</button>
+        <p className="contact-note">الإرسال المباشر غير متاح حاليًا.</p>
       </form>
     </div>
   </section>;
