@@ -23,9 +23,9 @@ export const loadVideos = createServerFn({ method: "GET" }).handler(async () => 
     };
     const [all,featured,journey] = await Promise.all([ids(find("All Videos") || uploads),ids(find("Featured Videos")),ids(find("30-Day Journey"))]);
     const unique = [...new Set([...all,...featured,...journey])];
-    const results = await Promise.all(Array.from({length:Math.ceil(unique.length/50)},(_,i)=>api("videos",{part:"snippet,statistics,status",id:unique.slice(i*50,i*50+50).join(",")})));
-    const videos = results.flatMap(r=>r.items).filter(v=>v.status.privacyStatus==="public").map(v=>({id:String(v.id),title:String(v.snippet.title),image:String(v.snippet.thumbnails.maxres?.url || v.snippet.thumbnails.high?.url || v.snippet.thumbnails.default.url),views:Number(v.statistics.viewCount||0)}));
+    const results = await Promise.all(Array.from({length:Math.ceil(unique.length/50)},(_,i)=>api("videos",{part:"snippet,statistics,status,contentDetails",id:unique.slice(i*50,i*50+50).join(",")})));
+    const videos = results.flatMap(r=>r.items).filter(v=>v.status.privacyStatus==="public" && v.status.embeddable && (()=>{const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(v.contentDetails.duration);return !!m && (Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0))>180;})()).map(v=>({id:String(v.id),title:String(v.snippet.title),image:String(v.snippet.thumbnails.maxres?.url || v.snippet.thumbnails.high?.url || v.snippet.thumbnails.default.url),views:Number(v.statistics.viewCount||0)}));
     const select = (list:string[]) => list.flatMap(id=>videos.filter(v=>v.id===id));
-    return {channel:String(channel),all:select(all),featured:select(featured.length?featured:all.slice(0,3)),journey:select(journey),popular:select(all).sort((a,b)=>b.views-a.views).slice(0,6)};
+    return {channel:String(channel),all:select(all),featured:featured.length?select(featured):select(all).slice(0,3),journey:select(journey),popular:select(all).sort((a,b)=>b.views-a.views).slice(0,6)};
   } catch { return null; }
 });
