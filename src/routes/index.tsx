@@ -8,23 +8,39 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 const description =
   "أبحث، أجرّب، أبني، وأشارك ما أتعلّمه. أوثّق رحلتي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي.";
 
+const seoDescription = "الموقع الشخصي لمازن القدومي (Mazen Al Qadumi). أوثّق تجربتي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي، وأشارك ما أتعلّمه من التجربة.";
+
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: SITE_NAME,
-  alternateName: ["مازن قدومي", "Mazen Qadumi"],
+  "@id": `${SITE_URL}#person`,
+  alternateName: ["Mazen Al Qadumi", "Mazen Alqadumi"],
   url: SITE_URL,
-  description,
+  sameAs: ["https://www.instagram.com/mazenalqudumi/"],
+  description: seoDescription,
   knowsAbout: ["صناعة المحتوى", "ريادة الأعمال", "الذكاء الاصطناعي"],
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}#website`,
+  name: SITE_NAME,
+  alternateName: ["Mazen Al Qadumi", "Mazen Alqadumi"],
+  url: SITE_URL,
+  inLanguage: "ar",
+  publisher: { "@id": `${SITE_URL}#person` },
 };
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "مازن القدومي — محتوى وريادة أعمال وذكاء اصطناعي" },
-      { name: "description", content: description },
+      { title: "مازن القدومي | Mazen Al Qadumi – الموقع الشخصي" },
+      { name: "description", content: seoDescription },
       { property: "og:title", content: "مازن القدومي" },
-      { property: "og:description", content: description },
+      { property: "og:description", content: seoDescription },
+      { property: "og:site_name", content: SITE_NAME },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_AR" },
       { property: "og:url", content: SITE_URL },
@@ -34,7 +50,7 @@ export const Route = createFileRoute("/")({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(personSchema),
+        children: JSON.stringify([personSchema, websiteSchema]),
       },
     ],
   }),

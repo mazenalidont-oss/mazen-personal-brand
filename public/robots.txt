@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://mazen-personal-brand.vercel.app/sitemap.xml
+Sitemap: https://mazenalqadumi.vercel.app/sitemap.xml
