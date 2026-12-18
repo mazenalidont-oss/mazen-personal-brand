@@ -233,8 +233,10 @@ function HomePage() {
             .personal-story::before {content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ad9d8555,transparent);}
             .personal-story-layout {max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2.5rem,7vw,7rem);align-items:start;}
             .personal-story-photo {position:sticky;top:clamp(1rem,8vh,5rem);align-self:start;margin:0;min-width:0;}
-            .personal-story-portrait {position:relative;isolation:isolate;aspect-ratio:4/5;display:flex;align-items:end;justify-content:center;background:radial-gradient(ellipse at 50% 43%,#6d594044 0%,#443a2d30 35%,transparent 72%);}
-            .personal-story-portrait img {display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 24px #0005);mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);}
+            .personal-story-portrait {position:relative;isolation:isolate;aspect-ratio:4/5;display:flex;align-items:end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 42% 30%,#75624b 0%,#493e32 24%,#29251f 47%,#171614 72%,#111110 100%);mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 78%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 78%,transparent 100%);}
+            .personal-story-portrait::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 85%,#080807aa,transparent 65%);pointer-events:none}
+            .personal-story-portrait img {display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 22px #0006);mask-image:linear-gradient(to bottom,#000 0%,#000 68%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 68%,transparent 100%);}
+            .personal-story-portrait::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#111110 0%,transparent 13%,transparent 87%,#111110 100%),linear-gradient(0deg,#111110 0%,transparent 24%);}
             .personal-story-caption {text-align:center;font-size:10px;letter-spacing:.3em;color:#ad9d85;margin-top:1rem;direction:ltr;}
             .personal-story-copy {max-width:640px;min-width:0;}
             .personal-story-kicker {font-size:12px;letter-spacing:.24em;color:#ad9d85;margin:0 0 1rem;font-weight:500;}
@@ -251,7 +253,7 @@ function HomePage() {
             .story-next{display:inline-flex;gap:.7rem;align-items:center;color:#ad9d85;text-decoration:none;border-bottom:1px solid #ad9d8566;padding-bottom:.5rem;min-height:44px}
             .story-chapter:last-child .story-chapter-marker{box-shadow:0 0 0 5px #ad9d8522}
             @supports(animation-timeline:view()){ @media(prefers-reduced-motion:no-preference){.story-chapter{animation:story-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 30%}@keyframes story-arrival{from{opacity:.45;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}}
-            @media(max-width:900px){.personal-story-layout{grid-template-columns:1fr;gap:2.5rem;max-width:640px}.personal-story-photo{position:static;grid-row:1;width:min(100%,380px);margin-inline:auto}.personal-story-copy{max-width:none}.personal-story-portrait{aspect-ratio:4/4.5}}
+            @media(max-width:900px){.personal-story-layout{grid-template-columns:1fr;gap:2.5rem;max-width:640px}.personal-story-photo{position:static;grid-row:1;width:min(100%,380px);margin-inline:auto}.personal-story-copy{max-width:none}.personal-story-portrait{aspect-ratio:4/5}}
             @media(max-width:480px){.personal-story{padding-inline:1.5rem}.personal-story-photo{width:min(100%,300px)}}
           `}</style>
           <div className="personal-story-layout" dir="rtl">
