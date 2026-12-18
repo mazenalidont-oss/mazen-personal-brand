@@ -67,12 +67,23 @@ function HomePage() {
       <CinematicExperience />
 
       <div className="editorial-content">
-        <section id="videos" className="content-shell" style={{paddingBlock:"3rem"}} aria-labelledby="videos-title">
-          <h2 id="videos-title" className="section-heading">فيديوهاتي</h2>
-          {videos ? <>
-            <a className="youtube-link" href={`https://www.youtube.com/channel/${videos.channel}`} target="_blank" rel="noreferrer">قناتي على يوتيوب <ExternalLink size={17}/></a>
-            {[{title:"فيديوهات مميزة",items:videos.featured},{title:"رحلة الـ30 يومًا",items:videos.journey},{title:"الأكثر مشاهدة",items:videos.popular},{title:"جميع الفيديوهات",items:videos.all}].map(group=>group.items.length>0 && <section key={group.title} style={{marginBlock:"2rem"}}><h3 style={{fontSize:"1.5rem",marginBottom:"1rem"}}>{group.title}</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))",gap:"1.25rem"}}>{group.items.map(video=><article key={video.id} style={{display:"block",color:"inherit"}}><iframe src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen style={{width:"100%",aspectRatio:"16/9",border:0,borderRadius:"12px"}}/><h4 style={{marginTop:".65rem",fontSize:"1.1rem"}}>{video.title}</h4><p style={{opacity:.7,fontSize:".85rem"}}>{video.views.toLocaleString("ar")} مشاهدة</p></article>)}</div></section>)}
-          </> : <a className="youtube-link" href="https://youtu.be/RN99MrqA1ro" target="_blank" rel="noreferrer">شاهد فيديوهاتي على يوتيوب <ExternalLink size={17}/></a>}
+        <section id="videos" className="content-shell" style={{paddingBlock:"clamp(2rem,5vw,4rem)",maxWidth:"1080px",marginInline:"auto"}} aria-labelledby="videos-title">
+          <h2 id="videos-title" className="section-heading">شاهد الرحلة</h2>
+          {videos && videos.all.length > 0 ? (() => {
+            const all = videos.all;
+            const first = all.find(v => /لا تشترك|لا.*اشتراك|don.t subscribe/i.test(v.title)) || all[0];
+            const featured = all.find(v => v.id !== first.id && /chat\s*gpt|شات\s*جي\s*بي\s*تي|كورسات/i.test(v.title));
+            const remaining = [featured, ...all.filter(v => v.id !== first.id && v.id !== featured?.id)].filter((v): v is typeof first => !!v);
+            const player = (v: typeof first) => <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?rel=0`} title={v.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen style={{display:"block",width:"100%",aspectRatio:"16/9",border:0,borderRadius:"12px"}}/>;
+            return <>
+              <article style={{maxWidth:"800px",margin:"1.5rem auto 2.5rem"}}>
+                <p style={{opacity:.7,marginBottom:".75rem"}}>ابدأ من هنا</p>
+                {player(first)}
+                <h3 style={{fontSize:"clamp(1.2rem,3vw,1.8rem)",marginTop:".8rem"}}>{first.title}</h3>
+              </article>
+              {remaining.length>0 && <section><h3 style={{fontSize:"1.35rem",marginBottom:"1rem"}}>فيديوهات مميزة</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:"1.5rem"}}>{remaining.map(v=><article key={v.id}>{player(v)}<h4 style={{fontSize:"1.1rem",marginTop:".75rem"}}>{v.title}</h4></article>)}</div></section>}
+            </>;
+          })() : <article style={{maxWidth:"800px",margin:"1.5rem auto"}}><iframe src="https://www.youtube-nocookie.com/embed/RN99MrqA1ro?rel=0" title="فيديو مازن القدومي" loading="lazy" allowFullScreen style={{width:"100%",aspectRatio:"16/9",border:0,borderRadius:"12px"}}/></article>}
         </section>
         <section id="about" className="about-section content-shell" aria-labelledby="about-title">
           <h2 id="about-title" className="section-heading">
