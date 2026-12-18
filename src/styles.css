@@ -824,3 +824,31 @@
   .hero-title { transform: translateX(-50%); }
   .journey-landscape { transform: scale(1.035); }
 }
+
+/* Final visual pass: darken the sleeve cut edges before they become visible. */
+.hero-studio {
+  inset: -4% auto auto -4%;
+  width: 108%;
+  height: 108%;
+}
+.hero-title-line:first-child { transform: scaleX(1.67); }
+.hero-bottom-fade {
+  height: 50%;
+  background: linear-gradient(180deg,
+    transparent 0%,
+    rgb(25 24 24 / 10%) 20%,
+    rgb(25 24 24 / 67%) 54%,
+    rgb(25 24 24 / 98%) 77%,
+    #191818 94%);
+}
+.journey-rocks {
+  filter: brightness(.83) saturate(.92);
+  mask-image: linear-gradient(to bottom, transparent 0 73%, #000 94%);
+}
+@media (min-width: 60rem) and (min-aspect-ratio: 13/10) {
+  .hero-title-line--family { transform: scaleX(1.13); }
+}
+@media (max-width: 37.5rem) {
+  .hero-title-line:first-child { transform: scaleX(1.28); }
+  .hero-bottom-fade { height: 51%; }
+}
