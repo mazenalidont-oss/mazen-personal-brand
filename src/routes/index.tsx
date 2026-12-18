@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import frontAsset from "@/assets/front.webp.asset.json";
 import { loadVideos } from "@/lib/youtube";
@@ -202,6 +202,25 @@ function ContactSection() {
 
 function HomePage() {
   const videos = Route.useLoaderData();
+  const timelineRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+    const markers = Array.from(timeline.querySelectorAll<HTMLElement>(".story-chapter-marker"));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const target = window.innerHeight * .55;
+      const rect = timeline.getBoundingClientRect();
+      timeline.style.setProperty("--lit-length", Math.max(0, Math.min(rect.height, target - rect.top)) + "px");
+      markers.forEach(marker => marker.classList.toggle("is-lit", marker.getBoundingClientRect().top <= target));
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); if(frame) window.cancelAnimationFrame(frame); };
+  }, []);
 
   return (
     <main id="main-content">
@@ -252,7 +271,11 @@ function HomePage() {
             .story-chapter-label{font-size:.8rem;color:#ad9d85;margin:0 0 .7rem}
             .story-chapter h3{font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.45;color:#f0ece4;margin:0 0 1.1rem;font-weight:600}
             .story-next{display:inline-flex;gap:.7rem;align-items:center;color:#ad9d85;text-decoration:none;border-bottom:1px solid #ad9d8566;padding-bottom:.5rem;min-height:44px}
-            .story-chapter:last-child .story-chapter-marker{box-shadow:0 0 0 5px #ad9d8522}
+            .story-journey::before{content:"";position:absolute;inset-inline-start:-1px;top:0;width:2px;height:var(--lit-length,0px);background:#e5c18a;box-shadow:0 0 9px #e5c18a88;pointer-events:none}
+            .story-chapter-marker.is-lit{border-color:#ffe0a4;box-shadow:0 0 0 4px #e5c18a33,0 0 14px #e5c18a99}
+            .story-chapter-marker.is-lit span{background:#ffe0a4}
+            .story-chapter-marker{transition:box-shadow .2s,border-color .2s}
+            @media(prefers-reduced-motion:reduce){.story-chapter-marker{transition:none}}
             @supports(animation-timeline:view()){ @media(prefers-reduced-motion:no-preference){.story-chapter{animation:story-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 30%}@keyframes story-arrival{from{opacity:.45;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}}
             @media(max-width:900px){.personal-story-layout{grid-template-columns:1fr;gap:2.5rem;max-width:640px}.personal-story-photo{position:static;grid-row:1;width:min(100%,380px);margin-inline:auto}.personal-story-copy{max-width:none}.personal-story-portrait{aspect-ratio:4/5}}
             @media(max-width:480px){.personal-story{padding-inline:1.5rem}.personal-story-photo{width:min(100%,300px)}}
@@ -262,7 +285,7 @@ function HomePage() {
               <p className="personal-story-kicker" lang="en">ABOUT ME</p>
               <h2 id="about-title">عنّي.</h2>
               <p className="story-paragraph story-opening">{story[0]}</p>
-              <div className="story-journey">
+              <div ref={timelineRef} className="story-journey">
                 {[
                   {title:"البداية",label:"الفضول",range:[1,2]},
                   {title:"بعمر 14 سنة",label:"من الفضول إلى التطبيق",range:[2,3]},
