@@ -115,7 +115,7 @@ export function CinematicExperience() {
           alt=""
           width={1024}
           height={1536}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           aria-hidden="true"
         />
@@ -131,7 +131,7 @@ export function CinematicExperience() {
           alt="مازن القدومي واقف أمام الجبال وقت الغروب"
           width={320}
           height={491}
-          loading="lazy"
+          loading="eager"
           decoding="async"
         />
         <img
@@ -140,7 +140,7 @@ export function CinematicExperience() {
           alt=""
           width={1024}
           height={1536}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           aria-hidden="true"
         />
