@@ -1,12 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import frontAsset from "@/assets/front.webp.asset.json";
 import { loadVideos } from "@/lib/youtube";
 
 import { CinematicExperience } from "@/components/cinematic-experience";
 import { articles } from "@/lib/articles";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const description =
-  "أبحث، أجرّب، أبني، وأشارك ما أتعلّمه. أوثّق رحلتي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي.";
+const story = [
+  "أنا مازن القدومي. فلسطيني، بس ولدت ونشأت في السعودية.",
+  "من صغري وأنا أحب أفهم كيف الأشياء تشتغل، وأحب أتعلم المهارة وأطبقها بإيدي. بس وقتها ما كان عندي طريق واضح، ولا كنت عارف إيش بدي أكون بالمستقبل.",
+  "بعمر 14 سنة بدأت أتعلم البرمجة: HTML، ثم CSS، ثم JavaScript. كنت أقضي حوالي 8 ساعات باليوم أتعلم وأطبق وأبني مواقع وتطبيقات.",
+  "بعدها جربت مجالات ثانية. تدربت في محل حوالي 6 أشهر، ثم دخلت مجال المبيعات في شركة أبواب.",
+  "وهناك فهمت إن المنتج لوحده ما يكفي. لازم تفهم الناس، وتعرف احتياجاتهم، وتقدر توصل لهم القيمة، وتعرف كيف تبيعها.",
+  "نقطة التحول كانت مشاركتي في إطلاق دورة تدريبية، وكان دوري في المبيعات. بدأنا البيع قبل ما تنطلق الدورة، وحقق الفريق حوالي 40 ألف ريال في المرحلة الأولى، ووصل إجمالي مبيعات الفريق لحوالي 1.5 مليون ريال خلال ثلاثة أشهر تقريباً.",
+  "التجربة خلتني أسأل سؤال غيّر طريقة تفكيري: كيف أي شخص عنده معرفة أو خبرة يحولها لمنتج، ويبني منها مشروع يعيش منه؟",
+  "عشان أفهم هذا المجال من جوا، استثمرت حوالي 4,000 ريال في تعلم المنتجات الرقمية والتسويق. كنت بدي أفهم كيف المعرفة تتحول لمنتج، والمنتج يتحول لمشروع.",
+  "اليوم أنا طالب في جامعة القصيم، وبنفس الوقت أبني مساري في ريادة الأعمال وصناعة المحتوى.",
+  "أركز على تحويل المعرفة والخبرات لمنتجات وخدمات رقمية، وأساعد صنّاع المحتوى والخبراء اللي عندهم جمهور، بس ما عرفوا بعد كيف يحولوا هذا الجمهور لمشروع ومصدر دخل.",
+  "هدفي إني أبني مشروع تجاري مستدام، وأوصل للحرية المالية، وأساعد غيري يستفيد من خبرته بنفس الطريقة.",
+  "وبشارك رحلتي والدروس اللي أتعلمها على يوتيوب، باسم مازن القدومي. إذا بدك تتابعها، ابحث عن الاسم هناك."
+];
 
 const seoDescription = "الموقع الشخصي لمازن القدومي (Mazen Al Qadumi). أوثّق تجربتي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي، وأشارك ما أتعلّمه من التجربة.";
 
@@ -86,11 +99,22 @@ function HomePage() {
             </>;
           })()}
         </section>
-        <section id="about" className="about-section content-shell" aria-labelledby="about-title">
-          <h2 id="about-title" className="section-heading">
-            نبذة
-          </h2>
-          <p className="about-copy">{description}</p>
+        <section id="about" className="content-shell" aria-labelledby="about-title" style={{maxWidth:"1180px",marginInline:"auto",paddingBlock:"clamp(3rem,8vw,7rem)",borderTop:"1px solid #8884"}}>
+          <style>{`
+            .personal-story-layout {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(2rem,6vw,5rem);align-items:start;}
+            .personal-story-photo {position:sticky;top:5rem;align-self:start;margin:0;}
+            .personal-story-photo img {display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:center bottom;background:radial-gradient(ellipse at center,#7772,transparent 72%);}
+            .personal-story-copy p {font-size:clamp(1rem,1.5vw,1.18rem);line-height:2.05;margin:0 0 1.3em;overflow-wrap:break-word;}
+            @media(max-width:760px){.personal-story-layout{grid-template-columns:1fr;gap:2rem}.personal-story-photo{position:static;grid-row:1;max-width:320px;margin-inline:auto}.personal-story-photo img{max-height:390px}}
+          `}</style>
+          <div className="personal-story-layout" dir="rtl">
+            <div className="personal-story-copy">
+              <p style={{fontSize:".75rem",letterSpacing:".18em",opacity:.65,marginBottom:".5rem"}} lang="en">ABOUT ME</p>
+              <h2 id="about-title" className="section-heading" style={{marginBottom:"1.75rem"}}>عنّي</h2>
+              {story.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
+            </div>
+            <figure className="personal-story-photo"><img src={frontAsset.url} alt="مازن القدومي" width={1024} height={1205} loading="lazy" decoding="async"/></figure>
+          </div>
         </section>
 
         {articles.length > 0 && (
