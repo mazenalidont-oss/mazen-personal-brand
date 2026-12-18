@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import frontAsset from "@/assets/front.webp.asset.json";
 import { loadVideos } from "@/lib/youtube";
@@ -71,6 +72,59 @@ export const Route = createFileRoute("/")({
   staleTime: 3600000,
   component: HomePage,
 });
+
+function ContactSection() {
+  const [kind, setKind] = useState("digital");
+  const [copied, setCopied] = useState(false);
+  const [draft, setDraft] = useState("");
+  return <section id="contact" className="contact-finale" dir="rtl" aria-labelledby="contact-title">
+    <style>{`
+      .contact-finale{background:#111110;color:#f0ece4;padding:clamp(4rem,9vw,8rem) clamp(1.5rem,6vw,5rem);border-top:1px solid #ad9d8533}
+      .contact-inner{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+      .contact-kicker{color:#ad9d85;font-size:12px;letter-spacing:.24em;margin-bottom:1rem}
+      .contact-finale h2{font-size:clamp(2.8rem,6vw,5rem);line-height:1.2;margin:0 0 1rem}
+      .contact-intro{color:#c5c1b9;line-height:1.9;margin-bottom:2rem}
+      .contact-choice{display:block;width:100%;text-align:right;background:#171715;color:#f0ece4;border:1px solid #ffffff22;padding:1.3rem;margin-bottom:.8rem;cursor:pointer;font:inherit}
+      .contact-choice[aria-pressed=true]{border-color:#ad9d85;background:#24211c}
+      .contact-choice small{display:block;color:#ad9d85;letter-spacing:.12em;font-size:11px;margin-bottom:.6rem}
+      .contact-choice strong{display:block;font-size:1.2rem;margin-bottom:.4rem}
+      .contact-choice span{display:block;color:#c5c1b9;font-size:.95rem;line-height:1.8}
+      .contact-form{border-top:1px solid #ad9d8555;padding-top:1.5rem}
+      .contact-form label{display:block;margin:0 0 1.3rem;font-size:1rem;color:#f0ece4}
+      .contact-form input,.contact-form textarea{display:block;width:100%;box-sizing:border-box;background:#191917;color:#f0ece4;border:1px solid #ffffff30;border-radius:3px;padding:.85rem;margin-top:.5rem;font:inherit;line-height:1.7}
+      .contact-form textarea{resize:vertical;min-height:85px}
+      .contact-form :focus-visible,.contact-choice:focus-visible{outline:2px solid #ad9d85;outline-offset:3px}
+      .contact-submit{background:#ad9d85;color:#111110;border:0;padding:1rem 1.5rem;width:100%;font:inherit;font-weight:700;cursor:pointer}
+      .contact-note{font-size:.85rem;color:#c5c1b9;line-height:1.8;margin-top:.8rem}
+      .contact-link{display:inline-block;color:#f0ece4;text-decoration:underline;margin-top:.8rem}
+      @media(max-width:850px){.contact-inner{grid-template-columns:1fr;max-width:640px}}
+    `}</style>
+    <div className="contact-inner">
+      <div>
+        <p className="contact-kicker" lang="en">LET'S CONNECT</p>
+        <h2 id="contact-title">خلّينا نتواصل.</h2>
+        <p className="contact-intro">اختر سبب تواصلك معي، واحكي لي عن وضعك الحالي والنتيجة اللي حاب توصل إلها.</p>
+        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital");setDraft("");setCopied(false)}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
+        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general");setDraft("");setCopied(false)}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>عندك سؤال، فكرة، أو مشكلة حاب تناقشها معي؟</span></button>
+      </div>
+      <form className="contact-form" onChange={()=>{setDraft("");setCopied(false)}} onSubmit={async e=>{
+        e.preventDefault();
+        const data=new FormData(e.currentTarget);
+        const message=["نوع التواصل: "+(kind==="digital"?"المنتجات الرقمية والشراكات":"تواصل عام"),"الاسم: "+data.get("name"),"المجال والخبرة: "+data.get("field"),"المشكلة الحالية: "+data.get("problem"),"النتيجة المطلوبة: "+data.get("goal")].join("\\n\\n");
+        setDraft(message);
+        try{await navigator.clipboard.writeText(message);setCopied(true)}catch{setCopied(false)}
+      }}>
+        <label>اسمك<input name="name" autoComplete="name" required maxLength={120} placeholder="الاسم"/></label>
+        <label>01 — ما مجالك أو خبرتك؟<textarea name="field" required maxLength={1500} rows={2} placeholder="عرّفني عن نفسك ومجالك."/></label>
+        <label>02 — ما المشكلة التي تواجهك حاليًا؟<textarea name="problem" required maxLength={3000} rows={3} placeholder="احكي لي عن التحدي اللي بتواجهه."/></label>
+        <label>03 — ما النتيجة التي ترغب في الوصول إليها؟<textarea name="goal" required maxLength={2000} rows={3} placeholder="شو حاب تحقق؟"/></label>
+        <button className="contact-submit" type="submit">جهّز رسالتك ←</button>
+        <p className="contact-note">جهّز رسالتك وانسخها، ثم أرسلها لي عبر إنستغرام. لا تُرسل بياناتك تلقائيًا.</p>
+        {draft && <div role="status"><p className="contact-note">{copied?"تم نسخ الرسالة.":"انسخ الرسالة من الحقل التالي."}</p><textarea readOnly value={draft} aria-label="رسالتك الجاهزة" rows={5}/><a className="contact-link" href="https://www.instagram.com/mazenalqudumi/" target="_blank" rel="noopener noreferrer">افتح إنستغرام لإرسال الرسالة ↗</a></div>}
+      </form>
+    </div>
+  </section>;
+}
 
 function HomePage() {
   const videos = Route.useLoaderData();
@@ -153,6 +207,7 @@ function HomePage() {
         </section>
         )}
 
+        <ContactSection />
         <footer className="site-footer content-shell">
           <Link to="/" className="brand-wordmark" aria-label="العودة إلى بداية الصفحة">
             مازن القدومي
