@@ -241,6 +241,16 @@ function HomePage() {
             .personal-story #about-title {font-size:clamp(3rem,6vw,5rem);line-height:1.15;font-weight:700;letter-spacing:normal;color:#f0ece4;margin:0 0 2rem;}
             .personal-story-copy .story-paragraph {font-size:clamp(1.0625rem,1.4vw,1.1875rem);font-weight:400;line-height:2;color:#c5c1b9;margin:0 0 1.35em;overflow-wrap:break-word;}
             .personal-story-copy .story-opening {font-size:clamp(1.25rem,2vw,1.5rem);font-weight:500;color:#f0ece4;line-height:1.85;margin-bottom:1.4em;}
+            .story-journey{position:relative;margin-top:clamp(2rem,5vw,4rem);padding-inline-start:clamp(1.4rem,3vw,2.5rem);border-inline-start:1px solid #ad9d8555}
+            .story-chapter{position:relative;padding-bottom:clamp(2.5rem,6vw,5rem);min-width:0}
+            .story-chapter:last-child{padding-bottom:0}
+            .story-chapter-marker{position:absolute;inset-inline-start:calc(-1 * clamp(1.4rem,3vw,2.5rem) - 6px);top:.3rem;width:11px;height:11px;border:1px solid #ad9d85;border-radius:50%;background:#111110;display:grid;place-items:center}
+            .story-chapter-marker span{width:5px;height:5px;border-radius:50%;background:#ad9d85}
+            .story-chapter-label{font-size:.8rem;color:#ad9d85;margin:0 0 .7rem}
+            .story-chapter h3{font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.45;color:#f0ece4;margin:0 0 1.1rem;font-weight:600}
+            .story-next{display:inline-flex;gap:.7rem;align-items:center;color:#ad9d85;text-decoration:none;border-bottom:1px solid #ad9d8566;padding-bottom:.5rem;min-height:44px}
+            .story-chapter:last-child .story-chapter-marker{box-shadow:0 0 0 5px #ad9d8522}
+            @supports(animation-timeline:view()){ @media(prefers-reduced-motion:no-preference){.story-chapter{animation:story-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 30%}@keyframes story-arrival{from{opacity:.45;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}}
             @media(max-width:900px){.personal-story-layout{grid-template-columns:1fr;gap:2.5rem;max-width:640px}.personal-story-photo{position:static;grid-row:1;width:min(100%,380px);margin-inline:auto}.personal-story-copy{max-width:none}.personal-story-portrait{aspect-ratio:4/4.5}}
             @media(max-width:480px){.personal-story{padding-inline:1.5rem}.personal-story-photo{width:min(100%,300px)}}
           `}</style>
@@ -248,7 +258,23 @@ function HomePage() {
             <div className="personal-story-copy">
               <p className="personal-story-kicker" lang="en">ABOUT ME</p>
               <h2 id="about-title">عنّي.</h2>
-              {story.map((paragraph,index)=><p className={index===0?"story-paragraph story-opening":"story-paragraph"} key={index}>{paragraph}</p>)}
+              <p className="story-paragraph story-opening">{story[0]}</p>
+              <div className="story-journey">
+                {[
+                  {title:"البداية",label:"الفضول",range:[1,2]},
+                  {title:"بعمر 14 سنة",label:"من الفضول إلى التطبيق",range:[2,3]},
+                  {title:"تجربة مختلفة",label:"من البرمجة إلى المبيعات",range:[3,5]},
+                  {title:"نقطة التحول",label:"سؤال غيّر طريقة تفكيري",range:[5,7]},
+                  {title:"الاستثمار في المعرفة",label:"فهم المنتجات الرقمية",range:[7,8]},
+                  {title:"اليوم",label:"رحلة ما زالت مستمرة",range:[8,12]},
+                ].map((chapter,index)=><article className="story-chapter" key={chapter.title}>
+                  <div className="story-chapter-marker" aria-hidden="true"><span/></div>
+                  <p className="story-chapter-label">{chapter.title}</p>
+                  <h3>{chapter.label}</h3>
+                  {story.slice(...(chapter.range as [number,number])).map((paragraph,i)=><p className="story-paragraph" key={i}>{paragraph}</p>)}
+                  {index===5&&<a className="story-next" href="#videos">شاهد الرحلة على يوتيوب <span aria-hidden="true">←</span></a>}
+                </article>)}
+              </div>
             </div>
             <figure className="personal-story-photo">
               <div className="personal-story-portrait"><img src={frontAsset.url} alt="مازن القدومي" width={1024} height={1205} loading="lazy" decoding="async"/></div>
