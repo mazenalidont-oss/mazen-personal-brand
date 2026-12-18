@@ -24,14 +24,20 @@ const story = [
 
 const seoDescription = "الموقع الشخصي لمازن القدومي (Mazen Al Qadumi). أوثّق تجربتي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي، وأشارك ما أتعلّمه من التجربة.";
 
+const socialProfiles = [
+  { label: "إنستغرام", url: "https://www.instagram.com/mazenalqudumi/" },
+  { label: "يوتيوب", url: "https://www.youtube.com/channel/UCu_fVqt8ojz0XOG3MDOKHVw" },
+];
+
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: SITE_NAME,
   "@id": `${SITE_URL}#person`,
-  alternateName: ["Mazen Al Qadumi", "Mazen Alqadumi"],
+  alternateName: ["مازن قدومي", "Mazen Al Qadumi", "Mazen Qadumi", "Mazen Alqadumi"],
   url: SITE_URL,
-  sameAs: ["https://www.instagram.com/mazenalqudumi/"],
+  sameAs: socialProfiles.map((profile) => profile.url),
+  image: new URL(frontAsset.url, SITE_URL).href,
   description: seoDescription,
   knowsAbout: ["صناعة المحتوى", "ريادة الأعمال", "الذكاء الاصطناعي"],
 };
@@ -45,6 +51,17 @@ const websiteSchema = {
   url: SITE_URL,
   inLanguage: "ar",
   publisher: { "@id": `${SITE_URL}#person` },
+};
+
+const profilePageSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": `${SITE_URL}#profile`,
+  url: SITE_URL,
+  name: `${SITE_NAME} — الموقع الشخصي`,
+  inLanguage: "ar",
+  isPartOf: { "@id": `${SITE_URL}#website` },
+  mainEntity: personSchema,
 };
 
 const contactLimits = new Map<string, number>();
@@ -92,7 +109,7 @@ export const Route = createFileRoute("/")({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify([personSchema, websiteSchema]),
+        children: JSON.stringify([profilePageSchema, websiteSchema]),
       },
     ],
   }),
@@ -338,6 +355,11 @@ function HomePage() {
           <Link to="/" className="brand-wordmark" aria-label="العودة إلى بداية الصفحة">
             مازن القدومي
           </Link>
+          <nav aria-label="حساباتي الرسمية" style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+            {socialProfiles.map((profile) => (
+              <a key={profile.url} href={profile.url} target="_blank" rel="noopener noreferrer">{profile.label}</a>
+            ))}
+          </nav>
         </footer>
       </div>
     </main>
