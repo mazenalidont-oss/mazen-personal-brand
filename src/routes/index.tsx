@@ -47,7 +47,35 @@ const websiteSchema = {
   publisher: { "@id": `${SITE_URL}#person` },
 };
 
+const contactLimits = new Map<string, number>();
+let contactWindow = 0;
+let contactCount = 0;
+async function sendContact(request: Request) {
+  const reply = (success: boolean, status: number) => Response.json({success}, {status});
+  try {
+    const origin = request.headers.get("origin");
+    if (origin !== new URL(request.url).origin && origin !== "https://mazenalqadumi.vercel.app") return reply(false,403);
+    if (!request.headers.get("content-type")?.includes("application/json")) return reply(false,415);
+    const raw = await request.text();
+    if (raw.length > 40000) return reply(false,413);
+    const data = JSON.parse(raw);
+    if (data.website || !["digital","general"].includes(data.type) || typeof data.message !== "string" || !data.message.trim() || data.message.length > 10000) return reply(false,400);
+    const now = Date.now();
+    if (now-contactWindow > 3600000) {contactWindow=now;contactCount=0;contactLimits.clear();}
+    const ip = request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-forwarded-for") || "unknown";
+    if (contactCount >= 30 || now-(contactLimits.get(ip)||0)<60000) return reply(false,429);
+    contactLimits.set(ip,now);contactCount++;
+    const url = process.env.CONTACT_SCRIPT_URL;
+    const secret = process.env.CONTACT_SECRET;
+    if (!url || !secret) return reply(false,503);
+    const result = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:data.type,message:data.message,secret}),signal:AbortSignal.timeout(20000)});
+    const outcome = await result.json();
+    return reply(result.ok && outcome.success===true,result.ok && outcome.success===true?200:502);
+  } catch {return reply(false,502);}
+}
+
 export const Route = createFileRoute("/")({
+  server: { handlers: { POST: ({request}) => sendContact(request) } },
   head: () => ({
     meta: [
       { title: "مازن القدومي | Mazen Al Qadumi – الموقع الشخصي" },
@@ -75,6 +103,8 @@ export const Route = createFileRoute("/")({
 
 function ContactSection() {
   const [kind, setKind] = useState("digital");
+  const [sending,setSending]=useState(false);
+  const [status,setStatus]=useState("");
 
   return <section id="contact" className="contact-finale" dir="rtl" aria-labelledby="contact-title">
     <style>{`
@@ -103,18 +133,19 @@ function ContactSection() {
         <p className="contact-kicker" lang="en">LET'S CONNECT</p>
         <h2 id="contact-title">تواصل معي.</h2>
         <p className="contact-intro">اختر سبب تواصلك معي.</p>
-        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital")}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
-        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general")}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>سؤال، فكرة، اقتراح، أو حتى محادثة.</span></button>
+        <button type="button" className="contact-choice" aria-pressed={kind==="digital"} onClick={()=>{setKind("digital");setStatus("")}}><small lang="en">01 / DIGITAL PRODUCTS</small><strong>خلّينا نبني منتجك الرقمي.</strong><span>حاب تتعلّم كيف تبني منتجك الرقمي، أو نشتغل عليه مع بعض كشركاء؟</span></button>
+        <button type="button" className="contact-choice" aria-pressed={kind==="general"} onClick={()=>{setKind("general");setStatus("")}}><small lang="en">02 / GENERAL INQUIRIES</small><strong>حاب تتواصل معي؟</strong><span>سؤال، فكرة، اقتراح، أو حتى محادثة.</span></button>
       </div>
-      <form key={kind} className="contact-form" onSubmit={e=>e.preventDefault()}>
+      <form key={kind} className="contact-form" onSubmit={async e=>{e.preventDefault();if(sending)return;const form=e.currentTarget;const d=new FormData(form);const message=kind==="digital"?["الاسم: "+d.get("name"),"المجال: "+d.get("field"),"المشكلة: "+d.get("problem"),"النتيجة: "+d.get("goal")].join("\n\n"):String(d.get("message")||"");setSending(true);setStatus("");try{const res=await fetch("/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:kind,message,website:d.get("website")})});const result=await res.json();if(!res.ok||!result.success)throw Error();setStatus("تم إرسال رسالتك بنجاح.");form.reset();}catch{setStatus("تعذر إرسال الرسالة. حاول مرة أخرى بعد قليل.");}finally{setSending(false);}}}>
         {kind==="digital" ? <>
         <label>اسمك<input name="name" autoComplete="name" required maxLength={120} placeholder="الاسم"/></label>
         <label>01 — ما مجالك أو خبرتك؟<textarea name="field" required maxLength={1500} rows={2} placeholder="عرّفني عن نفسك ومجالك."/></label>
         <label>02 — ما المشكلة التي تواجهك حاليًا؟<textarea name="problem" required maxLength={3000} rows={3} placeholder="احكي لي عن التحدي اللي بتواجهه."/></label>
         <label>03 — ما النتيجة التي ترغب في الوصول إليها؟<textarea name="goal" required maxLength={2000} rows={3} placeholder="شو حاب تحقق؟"/></label>
         </> : <label>رسالتك<textarea name="message" required maxLength={5000} rows={6} placeholder="اكتب اسمك ورسالتك هنا..."/></label>}
-        <button className="contact-submit" type="submit" disabled style={{opacity:.55,cursor:"not-allowed"}}>إرسال الرسالة</button>
-        <p className="contact-note">الإرسال المباشر غير متاح حاليًا.</p>
+        <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off"/></div>
+        <button className="contact-submit" type="submit" disabled={sending}>{sending?"جارٍ الإرسال...":"إرسال الرسالة"}</button>
+        <p className="contact-note" role="status">{status || "إذا كنت ترغب في الحصول على رد، أضف وسيلة للتواصل معك في رسالتك."}</p>
       </form>
     </div>
   </section>;
