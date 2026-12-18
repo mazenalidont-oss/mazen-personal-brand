@@ -852,3 +852,20 @@
   .hero-title-line:first-child { transform: scaleX(1.28); }
   .hero-bottom-fade { height: 51%; }
 }
+
+/* Keep the rear portrait anchored behind the foreground throughout scrolling. */
+.journey-rear {
+  bottom: -6%;
+  transform: translateX(-50%) translateY(calc(var(--journey-progress, 0) * -0.75rem));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0 86%, transparent 100%);
+}
+.journey-rocks {
+  transform: translate3d(0, calc(var(--journey-progress, 0) * .35rem), 0) scale(1.04);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0 65%, #000 88%);
+  mask-image: linear-gradient(to bottom, transparent 0 65%, #000 88%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-rear { transform: translateX(-50%); }
+  .journey-rocks { transform: scale(1.04); }
+}
