@@ -8,6 +8,7 @@ import {
 
 import { SiteHeader } from "@/components/site-header";
 import { getArticleBySlug } from "@/lib/articles";
+import { articleUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/articles/$slug")({
   loader: ({ params }) => {
@@ -29,9 +30,21 @@ export const Route = createFileRoute("/articles/$slug")({
       },
       { property: "og:type", content: "article" },
       { property: "og:locale", content: "ar_AR" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
+      ...(loaderData ? [{ property: "og:url", content: articleUrl(loaderData.slug) }] : []),
       ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
     ],
+    links: loaderData ? [{ rel: "canonical", href: articleUrl(loaderData.slug) }] : [],
+    scripts: loaderData ? [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org", "@type": "Article",
+        headline: loaderData.title, description: loaderData.excerpt,
+        datePublished: loaderData.publishedAt, inLanguage: "ar",
+        author: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
+        mainEntityOfPage: articleUrl(loaderData.slug),
+      }),
+    }] : [],
   }),
   component: ArticlePage,
   notFoundComponent: ArticleNotFound,

@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 
 import { CinematicExperience } from "@/components/cinematic-experience";
 import { articles } from "@/lib/articles";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const description =
   "أبحث، أجرّب، أبني، وأشارك ما أتعلّمه. أوثّق رحلتي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي.";
@@ -10,7 +11,9 @@ const description =
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "مازن القدومي",
+  name: SITE_NAME,
+  alternateName: ["مازن قدومي", "Mazen Qadumi"],
+  url: SITE_URL,
   description,
   knowsAbout: ["صناعة المحتوى", "ريادة الأعمال", "الذكاء الاصطناعي"],
 };
@@ -24,10 +27,10 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_AR" },
-      { property: "og:url", content: "/" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: SITE_URL },
+      { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: SITE_URL }],
     scripts: [
       {
         type: "application/ld+json",
