@@ -869,3 +869,13 @@
   .journey-rear { transform: translateX(-50%); }
   .journey-rocks { transform: scale(1.04); }
 }
+
+/* Phone-only composition: fit both name lines and preserve facial lighting. */
+@media (max-width: 37.5rem) {
+  .hero-scene { --hero-height: clamp(470px, 138vw, 88svh); }
+  .hero-title { top: 29%; width: 94%; font-size: 16.5vw; line-height: .98; }
+  .hero-title-line:first-child { transform: scaleX(1.12); }
+  .hero-title-line--family { transform: none; }
+  .hero-portrait { top: 19%; width: 83vw; height: auto; }
+  .hero-bottom-fade { height: 32%; background: linear-gradient(180deg,transparent 0%,rgb(25 24 24 / 15%) 25%,rgb(25 24 24 / 75%) 65%,#191818 96%); }
+}
