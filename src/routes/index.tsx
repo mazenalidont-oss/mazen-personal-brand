@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import frontAsset from "@/assets/front.webp.asset.json";
 import { loadVideos } from "@/lib/youtube";
@@ -202,6 +202,31 @@ function ContactSection() {
 
 function HomePage() {
   const videos = Route.useLoaderData();
+  const storyRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = storyRef.current;
+    if (!root) return;
+    const chapters = Array.from(root.querySelectorAll<HTMLElement>(".story-chapter"));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = root.querySelector<HTMLElement>(".story-journey");
+      if (!line) return;
+      const rect = line.getBoundingClientRect();
+      const target = window.innerHeight * .55;
+      const progress = Math.max(0, Math.min(1, (target - rect.top) / Math.max(1, rect.height)));
+      root.style.setProperty("--story-progress", String(progress));
+      let active = 0;
+      chapters.forEach((chapter, index) => { if (chapter.getBoundingClientRect().top <= target) active = index; });
+      chapters.forEach((chapter,index) => chapter.classList.toggle("chapter-active", index === active));
+      root.style.setProperty("--story-light", String(.35 + progress * .45));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    return () => { window.removeEventListener("scroll",schedule); window.removeEventListener("resize",schedule); if(frame) cancelAnimationFrame(frame); };
+  }, []);
   return (
     <main id="main-content">
       <CinematicExperience />
@@ -216,7 +241,7 @@ function HomePage() {
             const others = all.filter(v => v.id !== first.id && v.id !== featured?.id);
             if (!others.some(v => v.id === "RN99MrqA1ro") && featured?.id !== "RN99MrqA1ro") others.push({id:"RN99MrqA1ro",title:"كيف تعمل فلوق لما تكون حياتك عادية؟",image:"",views:0});
             const remaining = [featured, ...others].filter((v): v is typeof first => !!v);
-            const player = (v: typeof first) => <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?rel=0`} title={v.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen style={{display:"block",width:"100%",aspectRatio:"16/9",border:0,borderRadius:"12px"}}/>;
+            const player = (v: typeof first) => <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?rel=0`} title={v.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen style={{display:"block",width:"100%",aspectRatio:"16/9",border:0,borderRadius:"12px",boxShadow:"0 16px 44px #0005"}}/>;
             return <>
               <article style={{maxWidth:"960px",margin:"1.5rem auto 3rem"}}>
                 <p style={{opacity:.7,marginBottom:".75rem",fontSize:".85rem"}}>01 / تعرّف على القناة</p>
@@ -227,7 +252,7 @@ function HomePage() {
             </>;
           })()}
         </section>
-        <section id="about" aria-labelledby="about-title" className="personal-story">
+        <section ref={storyRef} id="about" aria-labelledby="about-title" className="personal-story">
           <style>{`
             .personal-story {position:relative;isolation:isolate;background:#111110;color:#f0ece4;padding:clamp(4rem,9vw,9rem) clamp(1.5rem,6vw,5rem);scroll-margin-top:2rem;}
             .personal-story::before {content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#ad9d8555,transparent);}
@@ -244,6 +269,10 @@ function HomePage() {
             .personal-story-copy .story-paragraph {font-size:clamp(1.0625rem,1.4vw,1.1875rem);font-weight:400;line-height:2;color:#c5c1b9;margin:0 0 1.35em;overflow-wrap:break-word;}
             .personal-story-copy .story-opening {font-size:clamp(1.25rem,2vw,1.5rem);font-weight:500;color:#f0ece4;line-height:1.85;margin-bottom:1.4em;}
             .story-journey{position:relative;margin-top:clamp(2rem,5vw,4rem);padding-inline-start:clamp(1.4rem,3vw,2.5rem);border-inline-start:1px solid #ad9d8555}
+            .story-journey::before{content:"";position:absolute;inset-inline-start:-1px;top:0;width:2px;height:calc(var(--story-progress,0)*100%);background:linear-gradient(#ad9d85,#e4cda6);box-shadow:0 0 10px #ad9d8555;pointer-events:none}
+            .story-chapter.chapter-active .story-chapter-marker{box-shadow:0 0 0 5px #ad9d8533,0 0 18px #ad9d8577}
+            .personal-story-portrait::before{opacity:var(--story-light,.5)}
+            @media(prefers-reduced-motion:reduce){.personal-story-portrait::before{opacity:.5}}
             .story-chapter{position:relative;padding-bottom:clamp(2.5rem,6vw,5rem);min-width:0}
             .story-chapter:last-child{padding-bottom:0}
             .story-chapter-marker{position:absolute;inset-inline-start:calc(-1 * clamp(1.4rem,3vw,2.5rem) - 6px);top:.3rem;width:11px;height:11px;border:1px solid #ad9d85;border-radius:50%;background:#111110;display:grid;place-items:center}
