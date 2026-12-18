@@ -158,7 +158,7 @@ function ContactSection() {
       .country-options button{min-height:44px}
       .country-options button span{min-width:0;overflow-wrap:anywhere}
       .country-trigger,.contact-submit,.reply-dialog button{min-height:48px}
-      .reply-dialog{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);text-align:center;overscroll-behavior:contain}
+      .reply-dialog{position:fixed!important;inset:auto!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:min(460px,calc(100vw - 32px))!important;height:auto;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);text-align:center;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;z-index:9999}\n      .reply-dialog:not([open]){display:none!important}\n      .reply-dialog[open]{display:block!important}\n      .reply-dialog>*{max-width:100%;min-width:0}\n      .reply-dialog .dialog-actions button{white-space:normal;overflow-wrap:anywhere}\n      .contact-finale{width:100%;max-width:100%;min-width:0}\n      .contact-inner{width:100%}\n      .phone-entry>input{width:0;flex:1 1 0%}\n      .country-menu{box-sizing:border-box}\n      @media(max-height:440px){.reply-dialog{padding:12px 16px}.reply-dialog .dialog-mark{margin-bottom:8px;width:36px;height:36px}.reply-dialog .dialog-data{margin-bottom:12px}.reply-dialog p{margin-bottom:10px}}
       .reply-dialog .dialog-mark{margin:0 auto 22px}
       .reply-dialog .dialog-data strong{text-align:center}
       .reply-dialog .dialog-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
