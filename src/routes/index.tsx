@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { loadVideos } from "@/lib/youtube";
 import { ExternalLink } from "lucide-react";
 
 import { CinematicExperience } from "@/components/cinematic-experience";
@@ -54,15 +55,25 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  loader: () => loadVideos(),
+  staleTime: 3600000,
   component: HomePage,
 });
 
 function HomePage() {
+  const videos = Route.useLoaderData();
   return (
     <main id="main-content">
       <CinematicExperience />
 
       <div className="editorial-content">
+        <section id="videos" className="content-shell" style={{paddingBlock:"3rem"}} aria-labelledby="videos-title">
+          <h2 id="videos-title" className="section-heading">فيديوهاتي</h2>
+          {videos ? <>
+            <a className="youtube-link" href={`https://www.youtube.com/channel/${videos.channel}`} target="_blank" rel="noreferrer">قناتي على يوتيوب <ExternalLink size={17}/></a>
+            {[{title:"فيديوهات مميزة",items:videos.featured},{title:"رحلة الـ30 يومًا",items:videos.journey},{title:"الأكثر مشاهدة",items:videos.popular},{title:"جميع الفيديوهات",items:videos.all}].map(group=>group.items.length>0 && <section key={group.title} style={{marginBlock:"2rem"}}><h3 style={{fontSize:"1.5rem",marginBottom:"1rem"}}>{group.title}</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))",gap:"1.25rem"}}>{group.items.map(video=><a key={video.id} href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer" style={{display:"block",color:"inherit",textDecoration:"none"}}><img src={video.image} alt={video.title} loading="lazy" style={{width:"100%",aspectRatio:"16/9",objectFit:"cover",borderRadius:"12px"}}/><h4 style={{marginTop:".65rem",fontSize:"1.1rem"}}>{video.title}</h4><p style={{opacity:.7,fontSize:".85rem"}}>{video.views.toLocaleString("ar")} مشاهدة</p></a>)}</div></section>)}
+          </> : <a className="youtube-link" href="https://youtu.be/RN99MrqA1ro" target="_blank" rel="noreferrer">شاهد فيديوهاتي على يوتيوب <ExternalLink size={17}/></a>}
+        </section>
         <section id="about" className="about-section content-shell" aria-labelledby="about-title">
           <h2 id="about-title" className="section-heading">
             نبذة
