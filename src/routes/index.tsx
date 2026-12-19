@@ -47,7 +47,7 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${SITE_URL}#website`,
   name: SITE_NAME,
-  alternateName: ["Mazen Al Qadumi", "Mazen Alqadumi"],
+  alternateName: ["Mazen Al Qadumi", "Mazen Qadumi", "مازن قدومي", "Mazen Alqadumi"],
   url: SITE_URL,
   inLanguage: "ar",
   publisher: { "@id": `${SITE_URL}#person` },

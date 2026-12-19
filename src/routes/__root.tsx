@@ -71,6 +71,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "رحلة مازن القدومي في صناعة المحتوى وريادة الأعمال والذكاء الاصطناعي.",
       },
       { name: "author", content: "مازن القدومي" },
+      { name: "application-name", content: "مازن القدومي" },
+      { property: "og:site_name", content: "مازن القدومي" },
       { property: "og:title", content: "مازن القدومي" },
       {
         property: "og:description",
@@ -82,7 +84,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/favicon.png", sizes: "192x192" },
     ],
   }),
   shellComponent: RootShell,
